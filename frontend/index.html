@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Folha de Pagamento</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Space Grotesk"', 'ui-sans-serif', 'system-ui'],
+            body: ['"IBM Plex Sans"', 'ui-sans-serif', 'system-ui']
+          },
+          colors: {
+            ink: '#0f172a',
+            sand: '#f8f4ee',
+            ocean: '#2563eb',
+            moss: '#22c55e',
+            steel: '#64748b',
+            slate: '#e2e8f0',
+            cloud: '#f8fafc'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+    }
+    body {
+      background: radial-gradient(900px 520px at 10% -10%, rgba(37,99,235,0.14), transparent 60%),
+                  radial-gradient(900px 450px at 90% -20%, rgba(100,116,139,0.16), transparent 55%),
+                  #ffffff;
+    }
+    .card {
+      background: #ffffff;
+      border-radius: 20px;
+      border: 1px solid rgba(15, 23, 42, 0.06);
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+      transition: transform 200ms ease, box-shadow 200ms ease;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 38px rgba(15, 23, 42, 0.12);
+    }
+    .tab-pro {
+      background: rgba(15, 23, 42, 0.04);
+      color: #0f172a;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      box-shadow: inset 0 0 0 0 rgba(37, 99, 235, 0.15);
+    }
+    .tab-pro:hover {
+      background: rgba(37, 99, 235, 0.08);
+      border-color: rgba(37, 99, 235, 0.35);
+      color: #1e3a8a;
+    }
+    .tab-pro.active {
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.15), rgba(37, 99, 235, 0.04));
+      border-color: rgba(37, 99, 235, 0.5);
+      color: #1e3a8a;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.18);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: white;
+      border: 1px solid rgba(29, 78, 216, 0.6);
+      box-shadow: 0 10px 20px rgba(37, 99, 235, 0.25);
+    }
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #1d4ed8, #1e40af);
+      box-shadow: 0 12px 24px rgba(37, 99, 235, 0.32);
+    }
+    .btn-ghost {
+      background: #ffffff;
+      color: #1f2937;
+      border: 1px solid rgba(15, 23, 42, 0.12);
+    }
+    .btn-ghost:hover {
+      background: rgba(37, 99, 235, 0.06);
+      border-color: rgba(37, 99, 235, 0.35);
+      color: #1e3a8a;
+    }
+    .btn-danger {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      color: white;
+      border: 1px solid rgba(220, 38, 38, 0.6);
+      box-shadow: 0 10px 20px rgba(239, 68, 68, 0.22);
+    }
+    .btn-danger:hover {
+      background: linear-gradient(135deg, #dc2626, #b91c1c);
+      box-shadow: 0 12px 24px rgba(239, 68, 68, 0.28);
+    }
+    .fade-in {
+      animation: fadeInUp 400ms ease both;
+    }
+    button {
+      transition: transform 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
+    }
+    button:hover { transform: translateY(-1px); }
+    button:active {
+      transform: translateY(0);
+    }
+    input, select {
+      transition: box-shadow 120ms ease, border-color 120ms ease;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: rgba(37, 99, 235, 0.5);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .data-table th, .data-table td {
+      padding: 10px 12px;
+      vertical-align: middle;
+    }
+    .data-table td {
+      color: #0f172a;
+    }
+    .data-table th {
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+    .cell-trunc {
+      max-width: 160px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      display: block;
+    }
+    .responsive-table {
+      min-width: 760px;
+    }
+  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="bg-sand text-ink font-body">
+  <div class="min-h-screen">
+    <header class="relative overflow-hidden">
+      <div class="absolute inset-0 bg-gradient-to-br from-ocean/20 via-sand to-moss/30"></div>
+      <div class="relative mx-auto max-w-6xl px-6 py-10">
+        <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+          <div>
+            <h1 class="font-display text-3xl md:text-4xl">Programa de Pagamento de Salários</h1>
+            <p class="mt-2 text-sm md:text-base text-slate-700">Funcionários, folha, gestão e definições com dados automatizados.</p>
+            <div class="mt-4 inline-flex items-center gap-2 rounded-full bg-ocean px-3 py-1 text-xs font-medium text-white">
+              <span class="h-2 w-2 rounded-full bg-white/80"></span>
+              O ROXETT CLUB
+            </div>
+          </div>
+          <div class="flex items-center gap-3">
+            <div id="user-pill" class="hidden rounded-full bg-white/70 px-3 py-1 text-xs font-medium"></div>
+            <button id="logout-btn" class="hidden rounded-full bg-ink px-3 py-1 text-xs font-medium text-white">Sair</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="mx-auto max-w-6xl px-6 pb-16">
+      <nav class="-mt-6 flex flex-wrap gap-2 rounded-2xl bg-white/80 p-3 shadow-sm backdrop-blur md:hidden">
+        <button class="tab-btn tab-pro rounded-xl px-4 py-2 text-sm font-medium" data-tab="dashboard">Dashboard</button>
+        <button class="tab-btn tab-pro rounded-xl px-4 py-2 text-sm font-medium" data-tab="funcionarios">Funcionários</button>
+        <button class="tab-btn tab-pro rounded-xl px-4 py-2 text-sm font-medium" data-tab="folha">Folha de Pagamento</button>
+        <button class="tab-btn tab-pro rounded-xl px-4 py-2 text-sm font-medium" data-tab="gestao">Gestão</button>
+        <button class="tab-btn tab-pro rounded-xl px-4 py-2 text-sm font-medium" data-tab="definicoes">Definições</button>
+      </nav>
+
+      <div class="mt-6 grid gap-6 md:grid-cols-[220px,1fr]">
+        <aside class="hidden md:block">
+          <div class="card p-4">
+            <p class="text-xs font-semibold uppercase text-slate-500">Navegacao</p>
+            <div class="mt-3 space-y-2">
+              <button class="tab-btn tab-pro w-full rounded-xl px-4 py-2 text-left text-sm font-medium" data-tab="dashboard">Dashboard</button>
+              <button class="tab-btn tab-pro w-full rounded-xl px-4 py-2 text-left text-sm font-medium" data-tab="funcionarios">Funcionários</button>
+              <button class="tab-btn tab-pro w-full rounded-xl px-4 py-2 text-left text-sm font-medium" data-tab="folha">Folha de Pagamento</button>
+              <button class="tab-btn tab-pro w-full rounded-xl px-4 py-2 text-left text-sm font-medium" data-tab="gestao">Gestão</button>
+              <button class="tab-btn tab-pro w-full rounded-xl px-4 py-2 text-left text-sm font-medium" data-tab="definicoes">Definições</button>
+            </div>
+          </div>
+        </aside>
+
+        <div>
+          <section id="dashboard" class="tab-section">
+        <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+          <div class="card p-6">
+            <div class="flex items-center justify-between">
+              <p class="text-sm text-slate-500">Funcionários Ativos</p>
+              <span class="rounded-full bg-slate-100 px-2 py-1 text-[10px] text-slate-500">Ativos</span>
+            </div>
+            <p id="dash-ativos" class="mt-3 text-2xl md:text-3xl font-display tracking-tight break-words">-</p>
+            <div class="mt-3 h-1.5 w-full rounded-full bg-slate-100">
+              <div id="dash-bar-ativos" class="h-1.5 w-1/2 rounded-full bg-ocean"></div>
+            </div>
+          </div>
+          <div class="card p-6">
+            <div class="flex items-center justify-between">
+              <p class="text-sm text-slate-500">Folha Líquida (Mês)</p>
+              <span class="rounded-full bg-blue-50 px-2 py-1 text-[10px] text-blue-600">Líquido</span>
+            </div>
+            <p id="dash-liquida" class="mt-3 text-2xl md:text-3xl font-display tracking-tight break-words">-</p>
+            <p id="dash-liquida-delta" class="mt-2 text-[11px] text-slate-500 break-words">-</p>
+          </div>
+          <div class="card p-6">
+            <div class="flex items-center justify-between">
+              <p class="text-sm text-slate-500">Salários</p>
+              <span class="rounded-full bg-slate-100 px-2 py-1 text-[10px] text-slate-500">Receitas</span>
+            </div>
+            <p id="dash-proventos" class="mt-3 text-2xl md:text-3xl font-display tracking-tight break-words">-</p>
+            <p id="dash-proventos-delta" class="mt-2 text-[11px] text-slate-500 break-words">-</p>
+          </div>
+          <div class="card p-6">
+            <div class="flex items-center justify-between">
+              <p class="text-sm text-slate-500">Descontos</p>
+              <span class="rounded-full bg-slate-100 px-2 py-1 text-[10px] text-slate-500">Custos</span>
+            </div>
+            <p id="dash-descontos" class="mt-3 text-2xl md:text-3xl font-display tracking-tight break-words">-</p>
+            <p id="dash-descontos-delta" class="mt-2 text-[11px] text-slate-500 break-words">-</p>
+          </div>
+        </div>
+
+        <div class="mt-6 grid gap-6 lg:grid-cols-2">
+          <div class="card p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="font-display text-lg">Indicadores Rápidos</h3>
+                <p class="text-xs text-slate-500">Atualize o mês para recalcular</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <input id="dash-mes" type="month" class="rounded-lg border border-slate-200 p-1.5 text-xs" />
+                <button id="dash-mes-btn" class="rounded-lg btn-ghost px-2 py-1 text-xs">Atualizar</button>
+              </div>
+            </div>
+            <div class="mt-4 space-y-3 text-sm">
+              <div class="flex items-center justify-between">
+                <span class="text-slate-600">Horas Extras Totais</span>
+                <span id="dash-horas" class="font-medium">-</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-slate-600">Total Funcionários</span>
+                <span id="dash-total" class="font-medium">-</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-slate-600">Inativos</span>
+                <span id="dash-inativos" class="font-medium">-</span>
+              </div>
+            </div>
+            <div class="mt-6 rounded-xl bg-slate-50 p-4 text-xs text-slate-500">
+              Dados atualizados automaticamente a partir da folha do mês selecionado.
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-6 grid gap-6 lg:grid-cols-2">
+          <div class="card p-6">
+            <h3 class="font-display text-lg">Comparativo Mensal</h3>
+            <p class="mt-1 text-xs text-slate-500">Mês atual vs mês anterior</p>
+            <div class="mt-4">
+              <canvas id="dash-chart-comparativo" height="180"></canvas>
+            </div>
+          </div>
+          <div class="card p-6">
+            <h3 class="font-display text-lg">Distribuição da Folha</h3>
+            <p class="mt-1 text-xs text-slate-500">Salários e descontos</p>
+            <div class="mt-4">
+              <canvas id="dash-chart-distribuicao" height="180"></canvas>
+            </div>
+          </div>
+        </div>
+        <div class="mt-6 grid gap-6 lg:grid-cols-2">
+          <div class="card p-6">
+            <h3 class="font-display text-lg">Tendência (Últimos Meses)</h3>
+            <p class="mt-1 text-xs text-slate-500">Líquido por mês</p>
+            <div class="mt-4">
+              <canvas id="dash-chart-tendencia" height="200"></canvas>
+            </div>
+          </div>
+          <div class="card p-6">
+            <h3 class="font-display text-lg">Logo Rapido</h3>
+            <p class="mt-1 text-xs text-slate-500">Atualize o logo direto no dashboard</p>
+            <form id="dash-logo-form" class="mt-4 space-y-3">
+              <input name="logo" type="file" accept="image/*" class="w-full rounded-lg border border-slate-200 p-2 text-sm" />
+              <button type="submit" class="w-full rounded-lg btn-ghost px-4 py-2 text-sm">Enviar Logo</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <section id="funcionarios" class="tab-section mt-8">
+        <div class="grid gap-6 lg:grid-cols-[2fr,1fr]">
+          <div class="card p-6">
+            <div class="flex items-center justify-between">
+            <h2 class="font-display text-xl">Lista de Funcionários</h2>
+              <span id="funcionarios-count" class="text-sm text-slate-600">0 registros</span>
+            </div>
+            <div class="mt-4 flex flex-wrap gap-2">
+              <input id="funcionarios-search" class="w-full rounded-lg border border-slate-200 p-2 text-sm md:w-56" placeholder="Buscar por nome, cargo..." />
+              <select id="funcionarios-depto" class="rounded-lg border border-slate-200 p-2 text-sm">
+                <option value="">Todos departamentos</option>
+              </select>
+              <select id="funcionarios-status" class="rounded-lg border border-slate-200 p-2 text-sm">
+                <option value="">Todos status</option>
+                <option value="ativo">Ativo</option>
+                <option value="inativo">Inativo</option>
+              </select>
+            </div>
+            <div class="mt-4 overflow-x-auto">
+              <table class="data-table responsive-table w-full text-xs md:text-sm">
+                <thead class="text-left text-slate-500">
+                  <tr>
+                    <th class="py-2">Nome</th>
+                    <th>Admissão</th>
+                    <th>Depto.</th>
+                    <th>Cargo</th>
+                    <th>IBAN</th>
+                    <th>Sal. Base</th>
+                    <th>Status</th>
+                    <th>Acoes</th>
+                  </tr>
+                </thead>
+                <tbody id="funcionarios-list" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card p-6">
+            <div class="flex items-center justify-between">
+              <h3 id="funcionario-form-title" class="font-display text-lg">Adicionar Funcionario</h3>
+              <button id="funcionario-cancel" type="button" class="hidden text-xs text-slate-500 hover:text-slate-700">Cancelar</button>
+            </div>
+            <form id="funcionario-form" class="mt-4 space-y-3">
+              <input name="id" type="hidden" />
+              <input name="nome" class="w-full rounded-lg border border-slate-200 p-2 text-sm" placeholder="Nome" required />
+              <input name="cargo" class="w-full rounded-lg border border-slate-200 p-2 text-sm" placeholder="Cargo" required />
+              <input name="departamento" class="w-full rounded-lg border border-slate-200 p-2 text-sm" placeholder="Departamento" required />
+              <input name="salarioBase" type="number" class="w-full rounded-lg border border-slate-200 p-2 text-sm" placeholder="Salário Base" required />
+              <input name="horasExtra" type="number" class="w-full rounded-lg border border-slate-200 p-2 text-sm" placeholder="Horas Extra" value="0" />
+              <input name="comissao" type="number" step="0.01" class="w-full rounded-lg border border-slate-200 p-2 text-sm" placeholder="Comissao (ex: 0.05)" />
+              <input name="iban" class="w-full rounded-lg border border-slate-200 p-2 text-sm" placeholder="IBAN" />
+              <input name="dataAdmissao" type="date" class="w-full rounded-lg border border-slate-200 p-2 text-sm" placeholder="Data de Admissão" />
+              <input name="email" type="email" class="w-full rounded-lg border border-slate-200 p-2 text-sm" placeholder="Email" />
+              <input name="telefone" class="w-full rounded-lg border border-slate-200 p-2 text-sm" placeholder="Telefone (WhatsApp)" />
+              <select name="status" class="w-full rounded-lg border border-slate-200 p-2 text-sm">
+                <option value="ativo">Ativo</option>
+                <option value="inativo">Inativo</option>
+              </select>
+              <button class="w-full rounded-lg btn-primary px-4 py-2 text-sm font-medium">Salvar</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <section id="folha" class="tab-section mt-8 hidden">
+        <div class="card p-6">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 class="font-display text-xl">Folha de Pagamento</h2>
+              <p class="text-sm text-slate-600">Cálculo automático por mês</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="folha-mes" type="month" class="rounded-lg border border-slate-200 p-2 text-sm" />
+              <button id="folha-btn" class="rounded-lg btn-primary px-4 py-2 text-sm font-medium">Gerar</button>
+              <button id="export-csv" class="rounded-lg btn-ghost px-4 py-2 text-sm">CSV</button>
+              <button id="export-xlsx" class="rounded-lg btn-ghost px-4 py-2 text-sm">Excel</button>
+            </div>
+          </div>
+          <div class="mt-4 flex flex-wrap gap-2">
+            <input id="folha-search" class="w-full rounded-lg border border-slate-200 p-2 text-sm md:w-56" placeholder="Buscar funcionario..." />
+            <select id="folha-depto" class="rounded-lg border border-slate-200 p-2 text-sm">
+              <option value="">Todos departamentos</option>
+            </select>
+          </div>
+          <div class="mt-6 overflow-x-auto">
+            <table class="responsive-table w-full text-xs md:text-sm">
+              <thead class="text-left text-slate-500">
+                <tr>
+                  <th class="py-2">Funcionario</th>
+                  <th>Salários</th>
+                  <th>Descontos</th>
+                  <th>Líquido</th>
+                  <th>Emitir Folha</th>
+                </tr>
+              </thead>
+              <tbody id="folha-list" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="gestao" class="tab-section mt-8 hidden">
+        <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <div class="card p-6">
+            <p class="text-sm text-slate-500">Funcionários Ativos</p>
+            <p id="gestao-ativos" class="mt-2 text-2xl font-display">-</p>
+          </div>
+          <div class="card p-6">
+            <p class="text-sm text-slate-500">Folha Líquida</p>
+            <p id="gestao-liquida" class="mt-2 text-2xl font-display">-</p>
+          </div>
+          <div class="card p-6">
+            <p class="text-sm text-slate-500">Horas Extras Totais</p>
+            <p id="gestao-horas" class="mt-2 text-2xl font-display">-</p>
+          </div>
+          <div class="card p-6">
+            <p class="text-sm text-slate-500">Salários</p>
+            <p id="gestao-proventos" class="mt-2 text-2xl font-display">-</p>
+          </div>
+          <div class="card p-6">
+            <p class="text-sm text-slate-500">Descontos</p>
+            <p id="gestao-descontos" class="mt-2 text-2xl font-display">-</p>
+          </div>
+          <div class="card p-6">
+            <p class="text-sm text-slate-500">Total Funcionários</p>
+            <p id="gestao-total" class="mt-2 text-2xl font-display">-</p>
+          </div>
+        </div>
+
+        <div class="mt-6 grid gap-6 lg:grid-cols-[1.5fr,1fr]">
+          <div class="card p-6">
+            <h3 class="font-display text-lg">Usuarios</h3>
+            <div class="mt-4 overflow-x-auto">
+              <table class="w-full text-sm">
+                <thead class="text-left text-slate-500">
+                  <tr>
+                    <th class="py-2">Nome</th>
+                    <th>Email</th>
+                    <th>Perfil</th>
+                  </tr>
+                </thead>
+                <tbody id="usuarios-list" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card p-6">
+            <h3 class="font-display text-lg">Criar Usuario</h3>
+            <form id="usuario-form" class="mt-4 space-y-3">
+              <input name="name" class="w-full rounded-lg border border-slate-200 p-2 text-sm" placeholder="Nome" required />
+              <input name="email" type="email" class="w-full rounded-lg border border-slate-200 p-2 text-sm" placeholder="Email" required />
+              <input name="senha" type="password" class="w-full rounded-lg border border-slate-200 p-2 text-sm" placeholder="Senha" required />
+              <select name="role" class="w-full rounded-lg border border-slate-200 p-2 text-sm">
+                <option value="admin">admin</option>
+                <option value="gestor">gestor</option>
+                <option value="rh">rh</option>
+                <option value="funcionario">funcionario</option>
+              </select>
+              <select id="usuario-funcionario" name="funcionarioId" class="w-full rounded-lg border border-slate-200 p-2 text-sm">
+                <option value="">Vincular funcionario (opcional)</option>
+              </select>
+              <button class="w-full rounded-lg btn-primary px-4 py-2 text-sm font-medium">Salvar</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <section id="definicoes" class="tab-section mt-8 hidden">
+        <div class="grid gap-6 lg:grid-cols-[1.5fr,1fr]">
+          <div class="card p-6">
+            <h2 class="font-display text-xl">Regras Atuais</h2>
+            <div class="mt-4 space-y-2 text-sm text-slate-700" id="definicoes-view"></div>
+          </div>
+          <div class="card p-6">
+            <h3 class="font-display text-lg">Atualizar Limites</h3>
+            <form id="definicoes-form" class="mt-4 space-y-3">
+              <input name="teto" type="number" step="0.01" class="w-full rounded-lg border border-slate-200 p-2 text-sm" placeholder="Teto INSS" />
+              <input name="limitesHorasExtras" type="number" class="w-full rounded-lg border border-slate-200 p-2 text-sm" placeholder="Limite Horas Extra" />
+              <button class="w-full rounded-lg btn-primary px-4 py-2 text-sm font-medium">Salvar</button>
+            </form>
+          </div>
+        </div>
+        <div class="mt-6 grid gap-6 lg:grid-cols-2">
+          <div class="card p-6">
+            <h3 class="font-display text-lg">Branding (Logo e Assinatura)</h3>
+            <form id="branding-form" class="mt-4 space-y-3">
+              <label class="block text-xs text-slate-500">Logo (PNG/JPG)</label>
+              <input name="logo" type="file" accept="image/*" class="w-full rounded-lg border border-slate-200 p-2 text-sm" />
+              <button type="submit" class="w-full rounded-lg btn-ghost px-4 py-2 text-sm">Enviar Logo</button>
+            </form>
+            <form id="signature-form" class="mt-4 space-y-3">
+              <label class="block text-xs text-slate-500">Assinatura (PNG/JPG)</label>
+              <input name="signature" type="file" accept="image/*" class="w-full rounded-lg border border-slate-200 p-2 text-sm" />
+              <button type="submit" class="w-full rounded-lg btn-ghost px-4 py-2 text-sm">Enviar Assinatura</button>
+            </form>
+          </div>
+          <div class="card p-6">
+            <h3 class="font-display text-lg">Automação e Histórico</h3>
+            <div class="mt-4 space-y-3">
+              <div class="flex items-center gap-2">
+                <input id="auto-mes" type="month" class="rounded-lg border border-slate-200 p-2 text-sm" />
+              <button id="auto-gerar" class="rounded-lg btn-primary px-3 py-2 text-xs">Gerar Folha</button>
+              <button id="auto-notify" class="rounded-lg btn-ghost px-3 py-2 text-xs">Notificar</button>
+              </div>
+              <p class="text-xs text-slate-500">A folha mensal e gerada automaticamente todo dia 1 as 02:00.</p>
+              <div>
+                <p class="text-xs font-semibold uppercase text-slate-500">Histórico</p>
+                <ul id="historico-list" class="mt-2 space-y-1 text-sm text-slate-600"></ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div id="login-modal" class="fixed inset-0 hidden items-center justify-center bg-black/40">
+    <div class="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl">
+      <h2 class="font-display text-xl">Acesso</h2>
+      <p class="mt-1 text-sm text-slate-600">Entre para acessar o sistema.</p>
+      <form id="login-form" class="mt-4 space-y-3">
+        <input name="email" type="email" class="w-full rounded-lg border border-slate-200 p-2 text-sm" placeholder="Email" required />
+        <input name="senha" type="password" class="w-full rounded-lg border border-slate-200 p-2 text-sm" placeholder="Senha" required />
+        <button class="w-full rounded-lg btn-primary px-4 py-2 text-sm font-medium">Entrar</button>
+      </form>
+      <p class="mt-3 text-xs text-slate-500">Admin padrao: admin@empresa.com / admin123</p>
+      <p id="login-error" class="mt-2 text-xs text-rose-600"></p>
+    </div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
